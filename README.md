@@ -31,6 +31,7 @@ This repository covers Dockerfiles, local build helpers, validation gates, docum
 | `ubuntu24-epics-slim/` | `jeonghanlee/ubuntu24-epics-slim` | Ubuntu 24.04 toolchain-free runtime with a baked IOC |
 | `ubuntu26-epics-slim/` | `jeonghanlee/ubuntu26-epics-slim` | Ubuntu 26.04 toolchain-free runtime with a baked IOC |
 | `mdbook/` | `jeonghanlee/mdbook` | mdBook and document rendering tools |
+| `debian13-epics-recceiver-test/` | `jeonghanlee/debian13-epics-recceiver-test` | Debian 13 runner image plus a recceiver for IOC reccaster checks (test image, outside the 18-image release set) |
 
 The verified local host scope is Debian 13 on `x86_64/amd64`. Start with [docs/SETUP.md](docs/SETUP.md) for package installation, Docker access, proxy configuration, and the first build.
 

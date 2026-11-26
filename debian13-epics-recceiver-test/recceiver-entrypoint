@@ -1,0 +1,40 @@
+#!/bin/bash
+#
+# Entry point of the recceiver test image.
+#   With arguments: run them (so "docker run <image> bash /gate.bash" works).
+#   Without: write /etc/recceiver/recceiver.conf, add the recceiver as an s6
+#   service next to the IOCs, and hand over to the runner's s6-svscan entry.
+#
+# Environment:
+#   RECC_ADDRLIST   recceiver addrlist, e.g. 127.0.0.1:5049 for an IOC in the
+#                   same container; empty keeps the recceiver default
+#                   (broadcast), which needs a network interface with a
+#                   broadcast address.
+#   RECC_LOGLEVEL   recceiver log level, default INFO.
+set -eu
+
+if (( $# > 0 )); then
+    exec "$@"
+fi
+
+readonly conf=/etc/recceiver/recceiver.conf
+readonly svc=/run/s6-procserv/recceiver
+
+{
+    printf '[recceiver]\n'
+    printf 'procs = show\n'
+    printf 'loglevel = %s\n' "${RECC_LOGLEVEL:-INFO}"
+    if [[ -n "${RECC_ADDRLIST:-}" ]]; then
+        printf 'addrlist = %s\n' "${RECC_ADDRLIST}"
+    fi
+} > "${conf}"
+
+mkdir -p "${svc}"
+printf '%s\n' \
+    '#!/bin/bash' \
+    'exec 2>&1' \
+    "exec /opt/recceiver-venv/bin/twistd --nodaemon --pidfile= recceiver --config ${conf}" \
+    > "${svc}/run"
+chmod 0755 "${svc}/run"
+
+exec /usr/local/bin/s6-svscan-entrypoint

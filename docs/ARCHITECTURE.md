@@ -8,7 +8,7 @@ This document describes the repository structure, image composition, build and p
 
 ## Overview
 
-The repository defines 18 EPICS images and one documentation-rendering image (`mdbook`). The EPICS images form six OS sets (`debian12`, `debian13`, `rocky8`, `rocky10`, `ubuntu24`, `ubuntu26`) of three images each: a development image (`<os>-epics`), a supervised runtime image (`<os>-epics-runner`), and a toolchain-free runtime image with a baked IOC (`<os>-epics-slim`). Every version of the 18 images is one line of `configure/VERSIONS`. Local Makefile targets and GitHub Actions workflows consume the same image definitions, versions, and validation code.
+The repository defines 18 EPICS images, one documentation-rendering image (`mdbook`), and one test image (`debian13-epics-recceiver-test`) that sits outside the release set. The EPICS images form six OS sets (`debian12`, `debian13`, `rocky8`, `rocky10`, `ubuntu24`, `ubuntu26`) of three images each: a development image (`<os>-epics`), a supervised runtime image (`<os>-epics-runner`), and a toolchain-free runtime image with a baked IOC (`<os>-epics-slim`). Every version of the 18 images is one line of `configure/VERSIONS`. Local Makefile targets and GitHub Actions workflows consume the same image definitions, versions, and validation code.
 
 ## Platform Boundary
 
@@ -164,6 +164,7 @@ The daemon proxy does not supply package or Git proxy values inside a build. The
 | `<os>-epics-runner/` | `<os>-epics-runner.yml` | 13 checks, supervised mode | `IMAGE_VERSION` |
 | `<os>-epics-slim/` | `<os>-epics-slim.yml` | 13 checks, supervised mode | `IMAGE_VERSION` |
 | `mdbook/` | `mdbook.yml` | No | `MDBOOK_VERSION` |
+| `debian13-epics-recceiver-test/` | `debian13-epics-recceiver-test.yml` | 13 checks, supervised mode | `IMAGE_VERSION` |
 
 `<os>` is one of `debian12`, `debian13`, `rocky8`, `rocky10`, `ubuntu24`, and `ubuntu26`. The supervised mode runs the gate under an explicit `bash` entry point with `GATE_RUNNER=1`, which adds the supervision checks G11 and G12; the slim image skips the G8 linkage check, since it carries no `readelf`.
 

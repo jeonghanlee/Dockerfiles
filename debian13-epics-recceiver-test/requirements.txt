@@ -1,0 +1,16 @@
+attrs==26.1.0
+Automat==25.4.16
+certifi==2026.11.20
+channelfinder @ https://github.com/ChannelFinder/pyCFClient/archive/refs/tags/v3.0.0.zip#sha256=4f6c2c538bf020f9a3e4d9baf3f71446603b165c10a196eb1a6d6afac7f90fbd
+charset-normalizer==3.5.3
+constantly==23.10.4
+hyperlink==21.0.0
+idna==3.20
+Incremental==24.11.0
+packaging==26.4
+requests==2.34.2
+simplejson==4.3.0
+Twisted==26.10.0
+typing_extensions==4.16.0
+urllib3==2.8.0
+zope.interface==8.7

@@ -1,0 +1,40 @@
+---
+name: Debian 13 EPICS recceiver test
+
+# Test image outside the 18-image release set. It builds FROM the published
+# debian13-epics-runner at IMAGE_VERSION, so configure/VERSIONS is not a path
+# filter: a version bump before the runner is published would fail the build.
+
+"on":
+  push:
+    branches: [master]
+    paths:
+      - "debian13-epics-recceiver-test/**"
+      - "gate.bash"
+      - "docker_builder.bash"
+      - ".github/workflows/debian13-epics-recceiver-test.yml"
+      - ".github/workflows/image.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "debian13-epics-recceiver-test/**"
+      - "gate.bash"
+      - "docker_builder.bash"
+      - ".github/workflows/debian13-epics-recceiver-test.yml"
+      - ".github/workflows/image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  debian13-epics-recceiver-test:
+    uses: ./.github/workflows/image.yml
+    with:
+      image_dir: debian13-epics-recceiver-test
+      image_name: jeonghanlee/debian13-epics-recceiver-test
+      is_runner: true
