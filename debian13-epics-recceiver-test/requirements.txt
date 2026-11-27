@@ -1,7 +1,10 @@
 # Hashed requirements for Python 3.13 on x86_64 (wheels only).
-# Generated once inside the runner image: pip download --no-deps
-# --only-binary=:all: for the pinned versions, then pip hash -a sha256 on
-# each downloaded file.
+# To change a pin, run in the runner image (Python 3.13, x86_64):
+#   pip download --no-deps --only-binary=:all: -d <dir> <name>==<version>
+#   pip hash -a sha256 <dir>/<wheel file>
+# and replace the version and the hash of that package below. A package
+# without a matching wheel needs its own source install, as in
+# requirements-source.txt.
 attrs==26.1.0 \
     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
 Automat==25.4.16 \

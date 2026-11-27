@@ -40,7 +40,8 @@ function usage {
         printf "  -o <options>   Whitespace-separated docker build options\n"
         printf "  -a <args>      Whitespace-separated build args, e.g. \"A=1 B=2\"\n"
         printf "  -d             Print the docker build command without running it\n"
-        printf "  -b             Print the build args taken from configure/VERSIONS, one per line, and exit\n"
+        printf "  -b             Print the build args, one per line, and exit: the configure/VERSIONS keys the\n"
+        printf "                 Dockerfile declares, BUILD_VERSION, and BASE_IMAGE_DIGEST when it declares one\n"
         printf "  -h             Show this help\n"
         printf "\n"
         printf "Example:\n"
@@ -190,7 +191,7 @@ function base_image_digest {
     digest="${digest##*@}"
     if [[ -z "$digest" ]]; then
         if docker image inspect "$ref" > /dev/null 2>&1; then
-            die "base image ${ref} exists only locally and carries no digest; pull it from the registry first"
+            die "base image ${ref} exists only locally and carries no digest; publish it or pull a registry copy first"
         fi
         digest="$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}' 2> /dev/null || true)"
     fi
