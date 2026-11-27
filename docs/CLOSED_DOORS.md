@@ -118,3 +118,14 @@ moved out of the Dockerfiles into `configure/VERSIONS`, so a Dockerfile no
 longer shows the second number at all, and the premise of the ambiguity is
 gone. The verdict stands: the header stays a file-generation marker, separate
 from `IMAGE_VERSION`.
+
+Re-observed on 2026-11-26: 25 tracked files carry the header block - the five
+development Dockerfiles that gained build tools (`debian13`, `rocky8`,
+`rocky10`, `ubuntu24`, `ubuntu26`) at 2.5.0 and `debian12/Dockerfile`, which was
+not part of that change, at 2.4.0; the 12 runner and slim Dockerfiles, the
+mdBook Dockerfile, the `debian13-epics-recceiver-test` Dockerfile, and
+`check_versions.bash` at 0.2.0; `docker_builder.bash` at 0.3.0, `gate.bash` at
+0.8.0, `footprint.bash` at 0.1.2, and `release.bash` at 0.11.0. Each header
+moved when its file changed in a meaningful way. `footprint.bash` and the
+`debian13-epics-recceiver-test` Dockerfile were added after the previous record
+and carry their own numbering. The verdict stands.
