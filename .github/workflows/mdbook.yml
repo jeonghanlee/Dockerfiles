@@ -90,6 +90,10 @@ jobs:
               ;;
           esac
 
+      - name: Build date
+        id: date
+        run: echo "build_date=$(date -u +%FT%TZ)" >> "${GITHUB_OUTPUT}"
+
       - name: Build and publish
         id: docker_build
         uses: docker/build-push-action@v7
@@ -104,5 +108,5 @@ jobs:
             ${{ env.DOCKER_IMAGE }}:${{ steps.ver.outputs.mdbook_version }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            BUILD_DATE=${{ github.event.repository.updated_at }}
+            BUILD_DATE=${{ steps.date.outputs.build_date }}
             BUILD_VERSION=${{ steps.ver.outputs.mdbook_version }}

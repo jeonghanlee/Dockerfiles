@@ -78,6 +78,10 @@ jobs:
       # docker driver lets that FROM resolve the base built in the step
       # below from the local image store, so the job never needs the base
       # tag on Docker Hub.
+      - name: Build date
+        id: date
+        run: echo "build_date=$(date -u +%FT%TZ)" >> "${GITHUB_OUTPUT}"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
         with:
@@ -93,7 +97,7 @@ jobs:
           push: false
           tags: ${{ steps.ver.outputs.base_image }}
           build-args: |
-            BUILD_DATE=${{ github.event.repository.updated_at }}
+            BUILD_DATE=${{ steps.date.outputs.build_date }}
             ${{ steps.ver.outputs.base_args }}
 
       - name: Build and load
@@ -105,7 +109,7 @@ jobs:
           push: false
           tags: ${{ inputs.image_name }}:latest
           build-args: |
-            BUILD_DATE=${{ github.event.repository.updated_at }}
+            BUILD_DATE=${{ steps.date.outputs.build_date }}
             ${{ steps.ver.outputs.build_args }}
 
       - name: Verification gate
