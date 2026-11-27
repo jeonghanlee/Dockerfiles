@@ -1,0 +1,2 @@
+# Source archive pinned by its sha256; installed without build isolation.
+channelfinder @ https://github.com/ChannelFinder/pyCFClient/archive/refs/tags/v3.0.0.zip#sha256=4f6c2c538bf020f9a3e4d9baf3f71446603b165c10a196eb1a6d6afac7f90fbd

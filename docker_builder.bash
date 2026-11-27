@@ -2,7 +2,7 @@
 #
 #  author  : Jeong Han Lee
 #  email   : jeonghan.lee@gmail.com
-#  version : 0.2.0
+#  version : 0.3.0
 
 set -euo pipefail
 
@@ -146,7 +146,7 @@ function dockerfile_declares {
 function version_build_args {
     local dockerfile="$1"
     local -n args_out="$2"
-    local key
+    local key digest
 
     for key in "${VERSION_KEYS[@]}"; do
         if dockerfile_declares "$dockerfile" "$key"; then
@@ -157,6 +157,45 @@ function version_build_args {
     if dockerfile_declares "$dockerfile" IMAGE_VERSION; then
         args_out+=("BUILD_VERSION=${VERSION_VALUES[IMAGE_VERSION]}")
     fi
+
+    if dockerfile_declares "$dockerfile" BASE_IMAGE_DIGEST; then
+        digest="$(base_image_digest "$dockerfile")"
+        args_out+=("BASE_IMAGE_DIGEST=${digest}")
+    fi
+}
+
+# Print the digest of the image named by the first FROM line. A Dockerfile
+# cannot read the digest of its own base, so one that declares
+# ARG BASE_IMAGE_DIGEST receives it as a build arg. A local copy that carries a
+# digest is used first, since the build resolves that copy; a locally built
+# copy carries a digest too, so a local base records its local digest, which no
+# registry knows. Otherwise the registry is asked. The dry run prints a
+# placeholder to stay offline, and a failed lookup stops the build instead of
+# recording a guess.
+function base_image_digest {
+    local dockerfile="$1"
+    local ref digest
+
+    if (( OPT_DRYRUN )); then
+        printf "%s\n" "sha256:resolved-at-build"
+        return 0
+    fi
+
+    ref="$(sed -n 's/^FROM \([^ ]*\).*/\1/p' "$dockerfile" | head -n 1)"
+    ref="${ref//\$\{IMAGE_VERSION\}/${VERSION_VALUES[IMAGE_VERSION]}}"
+    [[ -n "$ref" && "$ref" != *'$'* ]] || die "cannot resolve the FROM image of ${dockerfile}"
+
+    require_command docker
+    digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$ref" 2> /dev/null || true)"
+    digest="${digest##*@}"
+    if [[ -z "$digest" ]]; then
+        if docker image inspect "$ref" > /dev/null 2>&1; then
+            die "base image ${ref} exists only locally and carries no digest; pull it from the registry first"
+        fi
+        digest="$(docker buildx imagetools inspect "$ref" --format '{{.Manifest.Digest}}' 2> /dev/null || true)"
+    fi
+    [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "cannot resolve the digest of ${ref}"
+    printf "%s\n" "$digest"
 }
 
 function parse_args {

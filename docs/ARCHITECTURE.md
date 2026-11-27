@@ -46,7 +46,7 @@ docker_builder.bash
 docker build -> <account>/<target-name>:latest and :<IMAGE_VERSION>
 ```
 
-`docker_builder.bash` passes each `configure/VERSIONS` key that the Dockerfile declares as a build argument, then the `env.conf` values. A readable `env.local` overrides only the keys it defines for one untracked host configuration, and CLI options take final precedence. The local `<IMAGE_VERSION>` tag lets a runner or slim build use the development image built just before it.
+`docker_builder.bash` passes each `configure/VERSIONS` key that the Dockerfile declares as a build argument, then the `env.conf` values. A Dockerfile that declares `BASE_IMAGE_DIGEST` also receives the digest of its `FROM` image, taken from the local copy when it carries a digest and from the registry otherwise; a locally built base therefore records its local digest, which no registry knows. The dry run prints a placeholder, and a failed lookup stops the build. A readable `env.local` overrides only the keys it defines for one untracked host configuration, and CLI options take final precedence. The local `<IMAGE_VERSION>` tag lets a runner or slim build use the development image built just before it.
 
 ## EPICS Image CI Flow
 
